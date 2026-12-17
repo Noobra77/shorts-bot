@@ -1,0 +1,32 @@
+name: daily-short
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch: {}
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install system + Python deps
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg espeak-ng
+          pip install -q numpy Pillow soundfile sherpa-onnx
+      - name: Download Supertonic 3 model
+        run: |
+          curl -sL -o st3.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
+          tar xjf st3.tar.bz2 -C models 2>/dev/null || (mkdir -p models && tar xjf st3.tar.bz2 -C models)
+      - name: Build and upload next short
+        env:
+          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+        run: python pipeline.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: short-video
+          path: out/*.mp4
+          if-no-files-found: ignore

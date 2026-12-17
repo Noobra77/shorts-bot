@@ -16,17 +16,19 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q ffmpeg espeak-ng
-          pip install -q numpy Pillow soundfile sherpa-onnx
+          pip install -q numpy Pillow soundfile sherpa-onnx requests
       - name: Download Supertonic 3 model
         run: |
           curl -sL -o st3.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
-          tar xjf st3.tar.bz2 -C models 2>/dev/null || (mkdir -p models && tar xjf st3.tar.bz2 -C models)
+          mkdir -p models && tar xjf st3.tar.bz2 -C models
       - name: Build and upload next short
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+          ENABLE_UPLOAD: ${{ vars.ENABLE_UPLOAD }}
+          YOUTUBE_ACCOUNT_ID: ${{ vars.YOUTUBE_ACCOUNT_ID }}
         run: python pipeline.py
       - uses: actions/upload-artifact@v4
         with:
           name: short-video
-          path: out/*.mp4
+          path: out/*
           if-no-files-found: ignore

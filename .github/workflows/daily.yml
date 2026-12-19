@@ -24,7 +24,7 @@ jobs:
       - name: Build and upload next short
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
-          ENABLE_UPLOAD: ${{ vars.ENABLE_UPLOAD }}
+          ENABLE_UPLOAD: "0"
           YOUTUBE_ACCOUNT_ID: ${{ vars.YOUTUBE_ACCOUNT_ID }}
         run: python pipeline.py
       - uses: actions/upload-artifact@v4

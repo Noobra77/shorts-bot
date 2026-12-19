@@ -40,6 +40,9 @@ jobs:
           ENABLE_UPLOAD: "0"
           YOUTUBE_ACCOUNT_ID: ${{ vars.YOUTUBE_ACCOUNT_ID }}
         run: python pipeline.py
+      - name: Validate rendered video
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode != 'creative_preview' }}
+        run: python qa.py out/*.mp4
       - name: Upload creative auditions
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'creative_preview' }}
         uses: actions/upload-artifact@v4

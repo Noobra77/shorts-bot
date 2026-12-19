@@ -30,9 +30,9 @@ jobs:
         run: |
           curl -sL -o st3.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
           mkdir -p models && tar xjf st3.tar.bz2 -C models
-      - name: Build creative audition pack
+      - name: Build expanded creative audition pack
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'creative_preview' }}
-        run: python creative_preview.py
+        run: python creative_preview_v2.py
       - name: Build and upload next short
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode != 'creative_preview' }}
         env:
@@ -47,8 +47,8 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'creative_preview' }}
         uses: actions/upload-artifact@v4
         with:
-          name: lorks-s-creative-auditions
-          path: creative-previews/
+          name: lorks-s-creative-auditions-v2
+          path: creative-previews-v2/
           if-no-files-found: error
           retention-days: 14
       - name: Upload rendered short

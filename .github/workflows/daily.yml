@@ -2,7 +2,16 @@ name: daily-short
 on:
   schedule:
     - cron: "0 9 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Choose a daily render or a creative audition pack"
+        required: true
+        type: choice
+        options:
+          - daily_render
+          - creative_preview
+        default: daily_render
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -21,13 +30,27 @@ jobs:
         run: |
           curl -sL -o st3.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
           mkdir -p models && tar xjf st3.tar.bz2 -C models
+      - name: Build creative audition pack
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'creative_preview' }}
+        run: python creative_preview.py
       - name: Build and upload next short
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode != 'creative_preview' }}
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
           ENABLE_UPLOAD: "0"
           YOUTUBE_ACCOUNT_ID: ${{ vars.YOUTUBE_ACCOUNT_ID }}
         run: python pipeline.py
-      - uses: actions/upload-artifact@v4
+      - name: Upload creative auditions
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'creative_preview' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lorks-s-creative-auditions
+          path: creative-previews/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload rendered short
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode != 'creative_preview' }}
+        uses: actions/upload-artifact@v4
         with:
           name: short-video
           path: out/*

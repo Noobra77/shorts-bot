@@ -1,0 +1,15 @@
+{
+  "project": "Lorks-s",
+  "status": "audition_only_not_production_defaults",
+  "voice": {
+    "engine": "Supertonic 3 offline",
+    "speaker_ids": [0, 1, 2, 3, 4, 5],
+    "speed_variants": [0.92, 1.0, 1.08],
+    "note": "Choose by listening to the generated audition WAVs; speaker IDs are not assumed to map to gender, accent, or personality."
+  },
+  "music_beds": ["ambient", "pulse", "cinematic"],
+  "sound_effects": ["whoosh", "pop", "impact", "riser", "chime"],
+  "art_styles": ["hook", "weight", "bowwave", "secondwave", "cancel", "design"],
+  "video": {"width": 1080, "height": 1920, "fps": 30},
+  "publishing": {"enabled": false, "privacy": "public only after explicit approval"}
+}
